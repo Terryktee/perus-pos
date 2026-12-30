@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+
+/*
+ * Perus design tokens
+ * Derived from the official PERUS brand identity:
+ *   Deep Ink #14163A · Lagoon Teal #00A99D · Peru Indigo #3D3BF3
+ *   Signal Coral #FF5A4E · Spark Amber #FFB81C
+ * Teal is the single interactive accent. Coral / amber / indigo are reserved
+ * for status semantics and data visualisation — never decoration.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+  /* Deep Ink — structural foundation (sidebar, POS chrome, headings) */
+  --color-ink-50: #f4f5fa;
+  --color-ink-100: #e7e8f2;
+  --color-ink-200: #cdcfe2;
+  --color-ink-300: #a5a8c8;
+  --color-ink-400: #7a7ea8;
+  --color-ink-500: #565a85;
+  --color-ink-600: #3f4269;
+  --color-ink-700: #2d3055;
+  --color-ink-800: #1f2246;
+  --color-ink-900: #14163a;
+  --color-ink-950: #0c0d26;
+
+  /* Lagoon Teal — primary action colour */
+  --color-brand-50: #e8f8f6;
+  --color-brand-100: #c6eeea;
+  --color-brand-200: #93ded7;
+  --color-brand-300: #55c8be;
+  --color-brand-400: #1fb5a9;
+  --color-brand-500: #00a99d;
+  --color-brand-600: #008f85;
+  --color-brand-700: #00746c;
+  --color-brand-800: #065c56;
+  --color-brand-900: #0a4b47;
+
+  /* Neutral surfaces (cool, slightly ink-tinted) */
+  --color-canvas: #f5f6f9;
+  --color-surface: #ffffff;
+  --color-line: #e4e6ee;
+  --color-line-strong: #d2d5e1;
+
+  /* Semantic */
+  --color-success-50: #e8f8f6;
+  --color-success-600: #00857b;
+  --color-success-700: #006b63;
+  --color-warning-50: #fff7e6;
+  --color-warning-100: #ffecbf;
+  --color-warning-500: #ffb81c;
+  --color-warning-700: #9a6400;
+  --color-danger-50: #fff0ef;
+  --color-danger-100: #ffd9d6;
+  --color-danger-500: #ff5a4e;
+  --color-danger-600: #e5392d;
+  --color-danger-700: #b8271d;
+  --color-info-50: #eeeefe;
+  --color-info-100: #dcdcfd;
+  --color-info-500: #3d3bf3;
+  --color-info-700: #2c2ab8;
+
+  /* Charts */
+  --color-chart-1: #00a99d;
+  --color-chart-2: #3d3bf3;
+  --color-chart-3: #ffb81c;
+  --color-chart-4: #ff5a4e;
+  --color-chart-5: #565a85;
+  --color-chart-6: #93ded7;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  --shadow-xs: 0 1px 2px rgb(20 22 58 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(20 22 58 / 0.06), 0 1px 3px rgb(20 22 58 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(20 22 58 / 0.08), 0 2px 4px rgb(20 22 58 / 0.04);
+  --shadow-lg: 0 16px 40px -8px rgb(20 22 58 / 0.18), 0 4px 10px rgb(20 22 58 / 0.06);
+
+  --animate-fade-in: fade-in 120ms ease-out;
+  --animate-slide-in-right: slide-in-right 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-spin-slow: spin 1.2s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in-right {
+    from { transform: translateX(24px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { transform: scale(0.97) translateY(4px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink-900;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Native <dialog> scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+dialog::backdrop {
+  background: rgb(12 13 38 / 0.52);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.perus-drawer:modal {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: min(100vw, 34rem);
+}
+
+dialog.perus-drawer-left:modal {
+  margin: 0 auto 0 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: min(86vw, 18rem);
+}
+
+/* User-interaction form validation cue */
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: var(--color-danger-500);
+}
+
+/* Keyboard-scrollable responsive data table wrapper */
+.table-scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* Thermal receipt print isolation */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-receipt,
+  .printable-receipt * {
+    visibility: visible;
+  }
+  .printable-receipt {
+    position: fixed;
+    inset: 0;
+    width: 80mm;
+    margin: 0 auto;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
