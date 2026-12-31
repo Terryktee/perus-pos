@@ -1,0 +1,14 @@
+title: The internet is down. Can I keep selling?
+kind: faq
+topic: Working offline
+
+Yes. Sell, take cash, refund, hold sales and cash up as usual. Every sale is saved on the till's own disk at the moment you finish it, and sent to Perus Cloud when the connection returns. You do not have to do anything.
+
+What waits for the internet:
+- EcoCash, Paynow and card payments that Perus confirms with the provider. Take cash, or use the provider's own machine and type its reference.
+- WhatsApp, SMS and email receipts. They are sent later.
+- The figures in Perus Cloud. They show what has arrived so far.
+
+Fiscal receipts are signed on the till and sent to ZIMRA later. ZIMRA limits how long a fiscal day may stay open, so get connected before that time is over: the till warns you.
+
+Do not uninstall Perus POS or replace the computer while sales are waiting. Open Sync on the till to see how many there are.

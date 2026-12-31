@@ -1,0 +1,124 @@
+# Perus Cloud in production, on one server.
+#   ./scripts/new-env.sh   (or scripts/new-env.ps1)      makes infra/.env with fresh secrets
+#   docker compose -f infra/compose.yml up -d --build
+# Only the proxy is reachable from outside. The desktop POS is not part of this: it is installed on the tills.
+name: perus
+
+x-restart: &restart
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+  security_opt: ["no-new-privileges:true"]
+
+x-api: &api
+  <<: *restart
+  image: perus-api:${PERUS_VERSION:-latest}
+  build: { context: .., dockerfile: backend/Dockerfile, target: production }
+  read_only: true
+  cap_drop: [ALL]
+  tmpfs: [/tmp]
+  volumes: [media:/data/media, private:/data/private]
+  networks: [inside, outside]
+  environment: &api-env
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?run scripts/new-env first}
+    FIELD_ENCRYPTION_KEYS: ${FIELD_ENCRYPTION_KEYS:?run scripts/new-env first}
+    DATABASE_URL: postgresql://perus:${POSTGRES_PASSWORD:?run scripts/new-env first}@db:5432/perus
+    DATABASE_SSLMODE: disable # the database is on a private network inside this server
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_ALLOWED_HOSTS: ${API_DOMAIN:?},api
+    CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?}
+    PUBLIC_API_URL: https://${API_DOMAIN:?}
+    FRONTEND_URL: https://${APP_DOMAIN:?}
+    TRUSTED_PROXY_COUNT: 1
+    TRUST_X_FORWARDED_PROTO: 1
+    SECURE_SSL_REDIRECT: 0 # Caddy already sends http to https; inside this network requests are plain
+    EMAIL_HOST: ${EMAIL_HOST:-}
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Perus <no-reply@localhost>}
+    BOUNCE_MAILBOX: ${BOUNCE_MAILBOX:-}
+    ECOCASH_LIVE_URL: ${ECOCASH_LIVE_URL:-}
+    ZIMSWITCH_LIVE_URL: ${ZIMSWITCH_LIVE_URL:-}
+    WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+
+services:
+  db:
+    <<: *restart
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: perus, POSTGRES_DB: perus, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}" }
+    volumes: [database:/var/lib/postgresql/data]
+    shm_size: 256m
+    networks: [inside]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "perus", "-d", "perus"], interval: 5s, timeout: 5s, retries: 12 }
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    # Holds only counters for rate limits, so nothing is written to disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [inside]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 12 }
+
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py publish_help"]
+    healthcheck: { disable: true }
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *api
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *api
+    command: ["python", "manage.py", "run_worker"]
+    environment: { <<: *api-env, WORKER_HEARTBEAT_FILE: /tmp/alive }
+    stop_grace_period: 40s
+    healthcheck: { test: ["CMD", "python", "scripts/healthcheck.py", "worker"], interval: 30s, timeout: 5s, start_period: 30s }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    <<: *restart
+    image: perus-cloud:${PERUS_VERSION:-latest}
+    build: { context: .., dockerfile: apps/cloud/Dockerfile, target: production }
+    cap_drop: [ALL]
+    environment: { PERUS_API_URL: "http://api:8000" }
+    networks: [outside]
+    depends_on: { api: { condition: service_healthy } }
+
+  proxy:
+    <<: *restart
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { APP_DOMAIN: "${APP_DOMAIN:?}", API_DOMAIN: "${API_DOMAIN:?}" }
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro # pictures only; private files are not mounted here
+      - certificates:/data
+    networks: [outside]
+    depends_on: { web: { condition: service_healthy } }
+
+  backup:
+    <<: *restart
+    image: postgres:17-alpine
+    entrypoint: ["sh", "/scripts/backup.sh", "every-day"]
+    environment: { PGHOST: db, PGUSER: perus, PGDATABASE: perus, PGPASSWORD: "${POSTGRES_PASSWORD:?}", KEEP_DAYS: "${BACKUP_KEEP_DAYS:-30}" }
+    volumes: ["./scripts:/scripts:ro", "${BACKUP_FOLDER:-./backups}:/backups", "media:/data/media:ro", "private:/data/private:ro"]
+    networks: [inside]
+    healthcheck: { test: ["CMD", "sh", "/scripts/backup.sh", "check"], interval: 10m, timeout: 10s, start_period: 10m }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+networks:
+  inside: { internal: true }
+  outside: {}
+
+volumes:
+  database:
+  media:
+  private:
+  certificates:

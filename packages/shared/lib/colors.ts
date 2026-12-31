@@ -1,0 +1,23 @@
+/** Tints for common colour names on product tiles */
+export const COLOR_SWATCHES: Record<string, string> = {
+  Terracotta: '#c4673f',
+  Emerald: '#1f7a5a',
+  Black: '#1d1d22',
+  White: '#f4f2ee',
+  Sand: '#d9c7a7',
+  Navy: '#1f2a4d',
+  Khaki: '#b3a074',
+  Olive: '#6b6f3a',
+  'Light wash': '#9fb6d1',
+  'Dark wash': '#2f4566',
+  Mustard: '#d4a228',
+  'Dusty pink': '#d6a5a0',
+  Tan: '#b07a4a',
+  Cream: '#efe6d2',
+  Natural: '#d8c8a8',
+  Burgundy: '#6e1f2e',
+  Indigo: '#3d3bf3',
+  Grey: '#8c8f98',
+  'Ankara blue': '#2a5ba8',
+  'Ankara orange': '#d9662a',
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay {{ intent.business.name }}</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; color: #14163a; background: #f5f6f9; margin: 0; padding: 24px 16px }
+  main { max-width: 480px; margin: 0 auto } h1 { font-size: 20px; margin: 0 } .amount { font-size: 32px; font-weight: 700 }
+  p.note { color: #565a85 }
+</style>
+<main>
+  <h1>{{ intent.business.name }}</h1>
+  <p class="amount">{{ intent.currency }} {{ intent.amount }}</p>
+  {% if intent.status == "succeeded" %}<p>Paid. Thank you. You can close this page.</p>
+  {% elif intent.status == "failed" or intent.status == "cancelled" %}<p>The payment did not go through. Ask the cashier to try again.</p>
+  {% elif returned or intent.status != "pending" %}<p>We are checking your payment with the bank. The cashier will see the result.</p>
+  {% else %}
+  <form action="/pay/{{ intent.pk }}" class="paymentWidgets" data-brands="{{ intent.instructions.brands }}"></form>
+  <script src="{{ intent.instructions.script }}"></script>
+  {% endif %}
+  <p class="note">Reference {{ intent.reference }}{% if not intent.account.is_live %} · TEST MODE, no money moves{% endif %}</p>
+</main>

@@ -1,0 +1,13 @@
+title: Take EcoCash and other mobile money
+kind: guide
+topic: Payments
+
+There are two ways.
+
+By hand, from the first day: the customer pays to your own merchant code, you check the message on your phone, and type the reference at the till. Perus marks it as not confirmed by the provider.
+
+Confirmed by Perus: you need a merchant account with Paynow, EcoCash or ZimSwitch, and the keys they give you. Open Payments in Perus Cloud and add them. The till then asks the customer's phone for the money and finishes the sale only when the provider confirms it.
+
+"Waiting" for a long time: let the customer look for the request on the phone. Do not start a second payment. If the customer says the money left, Perus keeps asking the provider and shows the payment under Payments, also when the sale was cancelled.
+
+Refunds: Paynow has no way to refund from here. Perus lists the refund as something to do in the Paynow portal.

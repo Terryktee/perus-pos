@@ -1,0 +1,9 @@
+title: Close the till at the end of the day
+kind: guide
+topic: Cash
+
+On the till, open Cash-Up and press End-of-shift cash-up. Count the notes and coins in US dollars, count the ZiG, and type what you counted. The till compares it with the opening money, cash sales, change, refunds and money paid in or out.
+
+A difference is recorded, not hidden: say why in the note. In Perus Cloud, Cash-up shows every closed drawer with its difference.
+
+Money taken out for change, transport or the bank belongs under Pay out when it happens, not at the end of the day.

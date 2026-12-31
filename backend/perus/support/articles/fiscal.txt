@@ -1,0 +1,11 @@
+title: Fiscal receipts for ZIMRA
+kind: guide
+topic: Tax
+
+Perus can sign receipts and send them to ZIMRA's Fiscalisation Data Management System. ZIMRA has to register your device first, and gives you a device ID and an activation key. Ask your ZIMRA office: Perus cannot do this for you.
+
+With those, open Fiscalisation in Perus Cloud, add them to the till, and start with ZIMRA's test system. A receipt of the test system says so, and is not valid for tax. Switch to the real system when ZIMRA tells you that you may.
+
+The fiscal day opens with the first sale and closes when you ask, or by itself. A rejected receipt is shown under Fiscalisation with ZIMRA's reason.
+
+Until a till is registered it prints ordinary receipts without a ZIMRA code.

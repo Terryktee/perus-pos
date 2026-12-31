@@ -1,0 +1,9 @@
+title: Someone forgot a PIN or password
+kind: faq
+topic: People
+
+PIN of the till: open Employees in Perus Cloud, choose the person and set a new PIN. The till knows it after its next download, within about a minute. Five wrong tries lock the PIN for a while.
+
+Password of Perus Cloud: press "Forgot your password?" on the sign-in page. The link comes by email and works once.
+
+Someone leaves: suspend them in Employees. Their sales stay. A till without internet still accepts the PIN until it is connected again.

@@ -1,0 +1,16 @@
+title: Let the tills of one shop work together
+kind: guide
+topic: Working offline
+
+Tills of one shop share open orders, kitchen tickets, tables and stock through the shop's own network, also without internet.
+
+1. Connect all tills to the same router, with a cable if you can.
+2. In Perus Cloud, open Locations & shops, Locations, choose the place and press Choose the host. Take the till that stays on all day.
+3. When Windows asks whether Perus POS may use the network, allow it for private networks. Without this the other tills cannot see it.
+
+"No local gateway" or "No other till seen yet":
+- Is the host till switched on, with Perus POS running?
+- Are both on the same network? A guest Wi-Fi often keeps computers apart.
+- Is the network set to Private in Windows? On a Public network Windows blocks it.
+
+Each till keeps selling on its own if the host is off. They catch up afterwards.

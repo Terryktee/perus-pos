@@ -1,0 +1,108 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  backend:
+    name: Backend on PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: perus, POSTGRES_PASSWORD: perus, POSTGRES_DB: perus }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U perus" --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults: { run: { working-directory: backend } }
+    env:
+      DATABASE_URL: postgresql://perus:perus@localhost:5432/perus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.14.0", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - name: Migrations are complete
+        run: DJANGO_DEBUG=1 uv run python manage.py makemigrations --check --dry-run
+      - name: The published API matches the code
+        run: |
+          DJANGO_DEBUG=1 uv run python manage.py spectacular --format openapi-json --file /tmp/openapi.json
+          diff -u ../packages/shared/api/openapi.json /tmp/openapi.json
+      # Real row locks and real threads: SQLite cannot prove these.
+      - name: Concurrency, three times
+        run: for i in 1 2 3; do uv run python manage.py test --noinput perus.core.tests.test_concurrency; done
+      - run: uv run python manage.py test --noinput perus
+
+  web:
+    name: Types, contract, screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.14.0", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: npm ci --no-audit --no-fund
+      - run: cd backend && uv sync --locked
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:screens -w @perus/cloud
+        env: { PERUS_SHOTS: "${{ github.workspace }}/shots" }
+      - run: node --test --test-timeout=300000 --test-concurrency=1 test/retail.test.ts test/restaurant.test.ts test/boutique.test.ts
+        working-directory: apps/pos
+        env: { PERUS_SHOTS: "${{ github.workspace }}/shots" }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: screens, path: shots }
+
+  till:
+    name: Windows package of the till
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.14.0", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: npm ci --no-audit --no-fund
+      - run: cd backend; uv sync --locked
+      - run: npm run build -w @perus/pos
+      - run: npm run package:pos
+      - run: node --test --test-timeout=300000 test/package.test.ts
+        working-directory: apps/pos
+      - uses: actions/upload-artifact@v4
+        with: { name: PerusPOS-unsigned, path: "dist/*.zip*" }
+
+  containers:
+    name: Production containers, backup and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh infra/scripts/new-env.sh app.localhost api.localhost
+      - run: docker compose -f infra/compose.yml config --quiet
+      - run: docker compose -f infra/compose.yml up -d --build
+      - name: Answers through the proxy
+        run: |
+          curl -fsSk --retry 20 --retry-all-errors --retry-delay 3 --resolve app.localhost:443:127.0.0.1 https://app.localhost/health
+          curl -fsSk --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
+          curl -fsSk --resolve app.localhost:443:127.0.0.1 https://app.localhost/ | grep -q "Perus Cloud"
+          test "$(curl -sk -o /dev/null -w '%{http_code}' --resolve app.localhost:443:127.0.0.1 https://app.localhost/api/v1/auth/me)" = 401
+      - name: A backup can be restored
+        run: |
+          docker compose -f infra/compose.yml exec -T backup sh /scripts/backup.sh now
+          name=$(docker compose -f infra/compose.yml exec -T backup sh -c 'ls /backups | grep ^2 | tail -1' | tr -d '\r')
+          docker compose -f infra/compose.yml exec -T backup sh /scripts/restore.sh test "$name"
+      - name: The database survives a restart
+        run: |
+          docker compose -f infra/compose.yml restart db
+          sleep 15
+          curl -fsSk --retry 10 --retry-all-errors --retry-delay 3 --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
+      - if: failure()
+        run: docker compose -f infra/compose.yml logs --tail 200

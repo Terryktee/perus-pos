@@ -1,0 +1,35 @@
+[project]
+name = "perus-backend"
+version = "0.1.0"
+description = "Perus POS cloud backend"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.2,<5.3",
+  "djangorestframework>=3.16",
+  "django-filter>=25.1",
+  "django-cors-headers>=4.7",
+  "drf-spectacular>=0.28",
+  "argon2-cffi>=23.1",
+  "cryptography>=44",
+  "requests>=2.32",
+  "openpyxl>=3.1",
+  "reportlab>=4.2",
+  "pillow>=11",
+  "psycopg[binary]>=3.2",
+  "gunicorn>=23; sys_platform != 'win32'",
+]
+
+[dependency-groups]
+dev = ["responses>=0.25", "ruff>=0.9"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["DJ008", "DJ001", "E501"]

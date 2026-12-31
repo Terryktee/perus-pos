@@ -1,0 +1,11 @@
+title: Connect a till to your shop
+kind: guide
+topic: Tills
+
+In Perus Cloud, open Tills & devices and press Add device. Choose the shop and give the till a name people recognise, such as "Front till". A code appears once.
+
+On the till, open Perus POS and type the code. Stay connected to the internet until the products and staff are downloaded. After that the till also works without internet.
+
+The code does not work: it was used already, or it is too old. Open the device in Perus Cloud and make a new code.
+
+You replace a computer: remove the old device in Perus Cloud first, after its last sales have been sent. Then add the new one.

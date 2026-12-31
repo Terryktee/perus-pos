@@ -1,0 +1,13 @@
+title: Why did my message not reach the customer?
+kind: faq
+topic: Messages
+
+Open Messages and look at the state.
+
+Held back: the customer did not agree to this kind of message, has no address for the channel, or earlier mail came back. Record the agreement on the customer's page. Offers need a separate agreement from receipts.
+
+Failed: the line says why, in the words of WhatsApp, the SMS provider or the mail server.
+
+Sent, not delivered: a phone that is off, or without internet. WhatsApp tells us when it arrives. Email does not.
+
+WhatsApp only accepts texts that Meta approved before. Type the approved name in the template exactly as Meta shows it.

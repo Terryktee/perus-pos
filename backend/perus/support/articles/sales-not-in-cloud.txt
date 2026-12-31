@@ -1,0 +1,11 @@
+title: A sale is on the till but not in Perus Cloud
+kind: troubleshooting
+topic: Working offline
+
+1. On the till, open Sync. "On this till only" means it is still waiting.
+2. Look at the top: if it says Offline, the till has no internet. Open any web page on that computer to check.
+3. Connected, but still waiting? Press Synchronise now.
+4. Look at "Refused by Perus Cloud". Each line says why: for example an employee who was removed, or a computer clock that is wrong. Fix the cause and send it again. Nothing is lost while it is there.
+5. "This till is no longer authorised": someone revoked the device. The sales stay on the till and are sent after it is connected again with a new code. Choose the same shop.
+
+In Perus Cloud, Synchronisation shows when each till was last seen and what it still holds.
