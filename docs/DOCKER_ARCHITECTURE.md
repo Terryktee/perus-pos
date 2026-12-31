@@ -1,7 +1,8 @@
 # Docker and deployment
 
-**These files have never been run.** The development computer has virtualisation switched off and no Docker. The Python and web
-servers were started on their own with the same settings, and the CI workflow builds and starts everything once the code is pushed.
+**Not yet proven as a whole.** The development computer cannot run Docker. On GitHub everything was built and started except the proxy,
+because port 443 was taken there; backup and restore come after it. CI now uses `HTTP_PORT` and `HTTPS_PORT` to avoid that. Leave both
+unset on a server: certificates need 80 and 443. `compose.dev.yml` has never been run.
 
 ## Development
 

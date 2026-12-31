@@ -19,22 +19,33 @@ Last full run: 30 December 2026, on the development computer (Windows 11, two-co
 
 **Skipped:** three tests against Paynow itself, which need keys, and two of a lost database connection, which need PostgreSQL.
 
+## On GitHub, 31 December 2026
+
+[Run of `48ec800`](https://github.com/Terryktee/perus-pos/actions/runs/52947684587), the state before the corrections below:
+
+| Job | Result |
+|---|---|
+| Backend on PostgreSQL 17 | **Passed.** Concurrency tests three times, 13 of 13 each; then 285 tests: 282 passed, 3 skipped (Paynow keys) |
+| Types, contract, screens | Failed: 11 of 14 cloud steps passed, 2 failed, 1 left out. The till screens were not reached |
+| Windows package | Failed at the update, 4 of 5 |
+| Containers | Built; database, migration, API, worker and web started, and those with a health check were healthy. The proxy did not start: port 443 was taken on GitHub's computer. Backup and restore were not reached |
+
 ## Found and corrected in the last round
 
 | Fault | Found by |
 |---|---|
 | Nobody could become Perus staff on a production server, so no plan could be published | Writing the deployment steps. Now `platform_staff` |
 | A crash answered with a web page instead of the documented form, and its number was not in the log | Checking this audit's own claims |
-| Charts were first drawn too wide for a phone | `pages.test.ts` |
+| Charts were too wide for a phone for up to 130 ms. The first correction was not enough; now the drawing cannot be wider than its place | `pages.test.ts` on GitHub |
+| An update of the till failed while its window was open, or while Windows held the old files for a moment | `package.test.ts` on GitHub |
+| The test of a new API key failed when a hyphen came early in the random key. Only the test was wrong | `work.test.ts` on GitHub |
 
 ## Not run
 
 | What | Why | When it will run |
 |---|---|---|
-| Anything on PostgreSQL, including real locking | No Docker on this computer | [CI](../.github/workflows/ci.yml), or `compose.dev.yml run --rm test` |
-| Compose, proxy, containers | Same | CI |
-| Backup and restore scripts | Same; only their syntax was checked | CI |
-| The CI workflow itself | The code has not been pushed | First push |
+| The proxy, and all containers together | No Docker on this computer; port 443 taken on GitHub's | Next [CI](../.github/workflows/ci.yml) run, on other ports |
+| Backup and restore scripts | Come after the proxy | Next CI run |
 | Paynow, EcoCash, ZimSwitch, WhatsApp, Twilio | No keys | [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) |
 | ZIMRA's test environment | No device ID | [FISCALISATION.md](FISCALISATION.md) |
 | Printers, drawer, scale, scanner, several computers | None available | [HARDWARE_INTEGRATIONS.md](HARDWARE_INTEGRATIONS.md) |

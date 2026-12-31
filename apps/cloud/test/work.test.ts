@@ -287,7 +287,7 @@ test('make an API key and ask for help', async () => {
   await p.click('Reports')
   await p.click('Add')
   await p.sees('Your new API key')
-  assert.match(await p.run(`document.querySelector('[data-secret]').textContent`), /^\w{8,}/)
+  assert.match(await p.run(`document.querySelector('[data-secret]').textContent`), /^pk_[\w-]{43}$/)
   await p.click('Done')
   await at('support')
   await p.click('Ask a question')

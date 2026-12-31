@@ -1,12 +1,12 @@
 # Outstanding issues
 
-Updated 2026-12-30. Task 9 is **not complete**: criteria 1 and 10 below have not been met.
+Updated 2026-12-31. Task 9 is **not complete**: criterion 10 below has not been met.
 
 ## Task 9, criterion by criterion
 
 | # | Criterion | State |
 |---|---|---|
-| 1 | PostgreSQL passed real concurrency tests | **No.** The tests exist and pass with real threads on SQLite, which cannot prove locking. PostgreSQL has not been run |
+| 1 | PostgreSQL passed real concurrency tests | Yes, three times in a row [on GitHub](TESTING_REPORT.md#on-github-31-december-2026) |
 | 2 | Fiscalisation, as far as the specification and test access allow | Yes, against a simulator. No access to ZIMRA's test environment |
 | 3 | Fiscal receipts differ from ordinary ones | Yes |
 | 4 | Replaceable payment providers | Yes: Paynow, EcoCash, ZimSwitch Online |
@@ -15,7 +15,7 @@ Updated 2026-12-30. Task 9 is **not complete**: criteria 1 and 10 below have not
 | 7 | Support | Yes |
 | 8 | No invented data on production screens | Yes |
 | 9 | Dashboards use real data | Yes |
-| 10 | Docker builds and starts | **No.** Written, never run |
+| 10 | Docker builds and starts | **Not yet.** Everything builds and starts except the proxy, which found port 443 taken on GitHub's computer. Backup and restore not reached |
 | 11 | Automated tests pass | Yes, see [TESTING_REPORT.md](TESTING_REPORT.md) |
 | 12 | Outside blockers documented | Yes, below |
 
@@ -23,7 +23,7 @@ Updated 2026-12-30. Task 9 is **not complete**: criteria 1 and 10 below have not
 
 | # | What | Why | How |
 |---|---|---|---|
-| 1 | Make Docker possible on this computer, **or** push the code to GitHub | Closes criteria 1 and 10 | **Here:** switch on *Intel Virtualization Technology* in the BIOS, run `wsl --install` as administrator, restart, install Docker Desktop. This computer has 8 GB of memory and two slow cores, so it will be tight. **GitHub:** pushing starts [the workflow](../.github/workflows/ci.yml), which does all of it |
+| 1 | Push the corrections to GitHub, **or** make Docker possible on this computer | Closes criterion 10 if the containers pass | **Here:** switch on *Intel Virtualization Technology* in the BIOS, run `wsl --install` as administrator, restart, install Docker Desktop. This computer has 8 GB of memory and two slow cores, so it will be tight. **GitHub:** pushing starts [the workflow](../.github/workflows/ci.yml), which does all of it |
 | 2 | Paynow integration in test mode | First real provider test | [Going live](PAYMENT_INTEGRATIONS.md#going-live) |
 | 3 | ZIMRA test device ID and activation key; then approval | Required by law before fiscal receipts are issued | [FISCALISATION.md](FISCALISATION.md). Ask also about the points under *Not done, or not certain* |
 | 4 | EcoCash merchant account, ZimSwitch entity | Direct refunds; cards online | [PAYMENT_INTEGRATIONS.md](PAYMENT_INTEGRATIONS.md) |

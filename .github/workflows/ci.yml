@@ -83,17 +83,21 @@ jobs:
     name: Production containers, backup and restore
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Something on GitHub's computers may hold 443. curl still asks for the real addresses, so Caddy sees them as in production.
+    env: { HTTP_PORT: 18080, HTTPS_PORT: 18443 }
     steps:
       - uses: actions/checkout@v4
+      - name: Who holds the web ports here
+        run: sudo ss -ltnp '( sport = :80 or sport = :443 )'
       - run: sh infra/scripts/new-env.sh app.localhost api.localhost
       - run: docker compose -f infra/compose.yml config --quiet
       - run: docker compose -f infra/compose.yml up -d --build
       - name: Answers through the proxy
         run: |
-          curl -fsSk --retry 20 --retry-all-errors --retry-delay 3 --resolve app.localhost:443:127.0.0.1 https://app.localhost/health
-          curl -fsSk --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
-          curl -fsSk --resolve app.localhost:443:127.0.0.1 https://app.localhost/ | grep -q "Perus Cloud"
-          test "$(curl -sk -o /dev/null -w '%{http_code}' --resolve app.localhost:443:127.0.0.1 https://app.localhost/api/v1/auth/me)" = 401
+          curl -fsSk --retry 20 --retry-all-errors --retry-delay 3 --connect-to app.localhost:443:127.0.0.1:18443 https://app.localhost/health
+          curl -fsSk --connect-to api.localhost:443:127.0.0.1:18443 https://api.localhost/health
+          curl -fsSk --connect-to app.localhost:443:127.0.0.1:18443 https://app.localhost/ | grep -q "Perus Cloud"
+          test "$(curl -sk -o /dev/null -w '%{http_code}' --connect-to app.localhost:443:127.0.0.1:18443 https://app.localhost/api/v1/auth/me)" = 401
       - name: A backup can be restored
         run: |
           docker compose -f infra/compose.yml exec -T backup sh /scripts/backup.sh now
@@ -103,6 +107,6 @@ jobs:
         run: |
           docker compose -f infra/compose.yml restart db
           sleep 15
-          curl -fsSk --retry 10 --retry-all-errors --retry-delay 3 --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
+          curl -fsSk --retry 10 --retry-all-errors --retry-delay 3 --connect-to api.localhost:443:127.0.0.1:18443 https://api.localhost/health
       - if: failure()
         run: docker compose -f infra/compose.yml logs --tail 200

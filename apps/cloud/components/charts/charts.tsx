@@ -13,7 +13,7 @@ export interface Point { key: string; label: string; value: number; note?: strin
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(640)
-  // Before the first drawing, so a chart never starts wider than its place.
+  // Usually before the first drawing, but not always: `max-w-full` on the drawing keeps it in its place until then.
   useLayoutEffect(() => {
     const el = ref.current!
     const measure = () => setWidth(Math.max(260, el.clientWidth))
@@ -73,7 +73,7 @@ export function Trend({ data, height = 220, format = money, axis = moneyCompact,
             const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
             if (by) setAt((i) => Math.min(data.length - 1, Math.max(0, (i ?? (by > 0 ? -1 : data.length)) + by)))
           }}
-          className="block"
+          className="block max-w-full"
         >
           {scale.map((v) => (
             <g key={v}>

@@ -21,7 +21,8 @@ let port = 0
 let shop: Seed
 const env = () => ({ ...process.env, PERUS_DATA: data, PERUS_PORT: String(port), PERUS_CLOUD_URL: cloudUrl(), PERUS_SYNC_EVERY: '400' })
 const script = (file: string, ...args: string[]) => execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file, ...args], { env: env(), encoding: 'utf8' })
-const service = () => spawn(exe, [join(folder, 'app/launcher.mjs'), '--service'], { env: env(), stdio: 'ignore', detached: true }).unref()
+// In the program's own folder, as the shortcuts start it: that must not stand in the way of an update.
+const service = () => spawn(exe, [join(folder, 'app/launcher.mjs'), '--service'], { cwd: join(folder, 'app'), env: env(), stdio: 'ignore', detached: true }).unref()
 const state = async (): Promise<any> => (await fetch(`http://127.0.0.1:${port}/api/state`)).json()
 const up = () => until('the till to answer', async () => (await state().catch(() => undefined)) as any)
 const act = async (name: string, body: unknown = {}): Promise<any> => {

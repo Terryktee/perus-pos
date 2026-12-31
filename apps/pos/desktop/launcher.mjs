@@ -16,6 +16,9 @@ const port = Number(process.env.PERUS_PORT ?? 47800)
 const address = `http://127.0.0.1:${port}`
 const stopFile = join(data, 'stop')
 const log = join(data, 'logs', 'pos.log')
+// Windows does not let a folder be renamed while a program works in it. The shortcut starts this file in the
+// program's own folder, and the till and its window would inherit that, so an open window would block every update.
+process.chdir(homedir())
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /** True when a till answers. Something else on the port is not a till. */

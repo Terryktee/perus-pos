@@ -18,7 +18,17 @@ Write-Output 'Copying...'
 New-Item -ItemType Directory -Force $Folder | Out-Null
 $old = Join-Path $Folder 'app.old'
 if (Test-Path $old) { Remove-Item -Recurse -Force $old }
-if (Test-Path $app) { Rename-Item $app $old }
+# Closing programs and virus scanners may hold the folder for a moment. Nothing has changed yet, so waiting is safe.
+for ($i = 0; Test-Path $app; $i++) {
+  try { Rename-Item $app $old }
+  catch {
+    if ($i -ge 40) {
+      $using = @(Get-Process | Where-Object { $_.Path -like "$app\*" } | ForEach-Object { "$($_.ProcessName) ($($_.Id))" }) -join ', '
+      throw "Windows still uses the program folder, so nothing was changed. Restart the computer and start the installer again. In use by: $(if ($using) { $using } else { 'unknown' }). $_"
+    }
+    Start-Sleep -Milliseconds 500
+  }
+}
 try { Copy-Item -Recurse $new $app }
 catch {
   # Put the version that worked back.
