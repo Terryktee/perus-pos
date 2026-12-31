@@ -505,13 +505,13 @@ export function RetailPos({ resumeHeldId }: { resumeHeldId?: string }) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-ink-900">{l.name}</p>
+                      <p className="truncate text-sm font-medium text-ink-900">{l.name}</p>
                       <p className="mt-0.5 text-[11px] text-ink-500 tabular">
                         {money(unit)} / {unitLabel(l.unit, true)}{promotion ? ` · ${promotion}` : ''} · <span className="font-mono text-ink-400">{l.sku}</span>
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-[13px] font-semibold text-ink-900 tabular">{money(net)}</p>
+                      <p className="text-sm font-bold text-ink-900 tabular">{money(net)}</p>
                       {disc > 0 && (
                         <p className="text-[11px] text-ink-400 line-through tabular">{money(gross)}</p>
                       )}
@@ -663,7 +663,7 @@ export function RetailPos({ resumeHeldId }: { resumeHeldId?: string }) {
           <div className="flex items-baseline justify-between border-t border-line pt-2">
             <span className="text-sm font-semibold text-ink-900">Total</span>
             <div className="text-right">
-              <p className="text-lg font-bold tracking-tight text-ink-900 tabular">{money(totals.total)}</p>
+              <p className="text-3xl font-bold tracking-tight text-ink-900 tabular">{money(totals.total)}</p>
               <p className="text-[11px] font-medium text-ink-500 tabular">
                 {zig(round2(totals.total * biz.business.zigRate))}
               </p>
@@ -898,10 +898,10 @@ export function RetailPos({ resumeHeldId }: { resumeHeldId?: string }) {
                         )}
                       </div>
 
-                      <div className="mt-2 flex h-16 items-center justify-center overflow-hidden rounded-md bg-ink-50/70">
-                        <ProductThumb product={p} categoryColor={cat?.color} size="md" className="h-14 w-14 border-0 bg-transparent" />
+                      <div className="mt-2 flex h-24 items-center justify-center overflow-hidden rounded-md bg-ink-50/70">
+                        <ProductThumb product={p} categoryColor={cat?.color} size="md" className="h-20 w-20 border-0 bg-transparent" />
                       </div>
-                      <p className="mt-1.5 line-clamp-2 min-h-[2.25rem] text-[13px] font-semibold leading-snug text-ink-900 group-hover:text-brand-800">
+                      <p className="mt-1.5 line-clamp-2 min-h-[2.4rem] text-sm font-medium leading-snug text-ink-900 group-hover:text-brand-800">
                         {p.name}
                       </p>
                     </div>

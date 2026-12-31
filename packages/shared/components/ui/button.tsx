@@ -24,7 +24,7 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   xs: 'h-7 px-2.5 text-xs gap-1.5 rounded-md',
-  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-md',
+  sm: 'h-8 px-3 text-sm gap-1.5 rounded-md',
   md: 'h-9 px-3.5 text-sm gap-2 rounded-md',
   lg: 'h-11 px-4 text-sm gap-2 rounded-lg',
   icon: 'h-9 w-9 p-0 justify-center rounded-md',
@@ -37,7 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center font-medium whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex items-center justify-center font-semibold whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],
         className,

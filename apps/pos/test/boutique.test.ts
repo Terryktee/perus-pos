@@ -29,6 +29,7 @@ test('choose size and colour and sell', async () => {
   await p.shot('wear-variant')
   await p.click('Add to bag')
   await p.press('F12')
+  await p.click('Cash (USD)')
   await p.click('Complete sale')
   await p.sees('Receipt')
   const [sale] = (await till.state()).sales

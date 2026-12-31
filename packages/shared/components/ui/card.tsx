@@ -66,7 +66,7 @@ export function StatCard({
         {icon && <span className="text-ink-400">{icon}</span>}
       </div>
       <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-2xl font-semibold tracking-tight text-ink-900 tabular">{value}</span>
+        <span className="text-[26px] leading-8 font-bold tracking-tight text-ink-900 tabular">{value}</span>
         {delta != null && (
           <span
             className={cn(

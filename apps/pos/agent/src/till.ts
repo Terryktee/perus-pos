@@ -180,7 +180,7 @@ export class Till {
   }
   openShift(floats: { USD?: number; ZiG?: number }, name?: string) {
     const who = this.me('pos.open_till')
-    if (this.shift()) throw new Refused('shift_open', 'This drawer is already open.')
+    if (this.shift()) throw new Refused('shift_open', 'This till is already open.')
     const at = this.now()
     const id = randomUUID()
     const till = { id, tillName: name?.trim() || this.cat.device.name, cashierId: who.id, openedAt: at }
@@ -198,7 +198,7 @@ export class Till {
   moveCash(input: { type: 'pay_in' | 'pay_out'; currency?: 'USD' | 'ZiG'; amount: number; reason: string; approver?: Approver }) {
     const who = this.me('pos.open_till')
     const shift = this.shift()
-    if (!shift) throw new Refused('no_open_shift', 'Open the drawer first.')
+    if (!shift) throw new Refused('no_open_shift', 'Open the till first: press “Open till” at the top and enter the cash you start with.')
     const currency = input.currency ?? 'USD'
     const amount = cents(input.amount)
     const reason = input.reason?.trim()
@@ -217,7 +217,7 @@ export class Till {
   closeShift(input: { counted: { USD?: number; ZiG?: number }; denominations?: Record<string, number>; note?: string }) {
     const who = this.me('pos.open_till')
     const shift = this.shift()
-    if (!shift) throw new Refused('no_open_shift', 'The drawer is not open.')
+    if (!shift) throw new Refused('no_open_shift', 'The till is not open.')
     if (shift.cashierId !== who.id && !who.permissions.includes('pos.approve')) {
       throw new Refused('permission_denied', 'Only the cashier who opened the drawer, or a supervisor, can close it.', {}, 403)
     }
@@ -319,7 +319,7 @@ export class Till {
     }
     const paid = this.tenders(input.payments ?? [], priced.total, input.changeMethod ?? 'cash_usd', customer, who, need)
     const shift = this.shift()
-    if (!shift && paid.rows.some((r) => CASH[r.method])) throw new Refused('no_open_shift', 'Open the drawer before taking cash.')
+    if (!shift && paid.rows.some((r) => CASH[r.method])) throw new Refused('no_open_shift', 'Open the till first: press “Open till” at the top and enter the cash you start with.')
     const boss = this.approve(who, need, input.approver)
 
     const at = this.now()
@@ -555,7 +555,7 @@ export class Till {
     const { method } = input
     if (!this.cat.business.enabled_payments.includes(method) || method === 'loyalty') throw new Refused('method_disabled', 'Refund it another way.')
     if (method === 'account' && !original.customerId) throw new Refused('customer_required', 'This sale has no customer account to credit.')
-    if (CASH[method] && !this.shift()) throw new Refused('no_open_shift', 'Open the drawer before giving back cash.')
+    if (CASH[method] && !this.shift()) throw new Refused('no_open_shift', 'Open the till first: press “Open till” at the top and enter the cash you start with.')
     const intent = original.payments.find((p: Row) => p.method === method)?.intent
     const reference = input.reference?.trim() || original.payments.find((p: Row) => p.method === method)?.reference || ''
     if (!CASH[method] && method !== 'account' && !intent && !reference) throw new Refused('reference_required', 'Enter the reference of the refund.')
@@ -602,7 +602,7 @@ export class Till {
       drawer.ZiG = 0
     }
     const shift = this.shift()
-    if (!shift && (drawer.USD || drawer.ZiG)) throw new Refused('no_open_shift', 'Open the drawer before giving back cash.')
+    if (!shift && (drawer.USD || drawer.ZiG)) throw new Refused('no_open_shift', 'Open the till first: press “Open till” at the top and enter the cash you start with.')
     const back = this.reversal(original, 'void', original.lines.map((line: Row) => ({ line, qty: line.c.qty, restock: true })), who, at, reason)
     back.payments = original.payments
     back.change = original.change

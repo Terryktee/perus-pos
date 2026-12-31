@@ -140,7 +140,7 @@ export function PosShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors',
+                    'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                     active ? 'bg-brand-500 text-white' : 'text-ink-300 hover:bg-ink-800 hover:text-white',
                   )}
                 >
