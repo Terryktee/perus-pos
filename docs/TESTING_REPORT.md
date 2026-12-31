@@ -21,6 +21,11 @@ Last full run: 30 December 2026, on the development computer (Windows 11, two-co
 
 ## On GitHub, 31 December 2026
 
+**All four jobs pass** in the [run](https://github.com/Terryktee/perus-pos/actions/runs/52952555812) of `7909462`: PostgreSQL, types and screens, the Windows package, and the containers with their
+proxy, a backup restored, and a restart of the database. The proxy ran on ports 18080 and 18443, not yet on 80 and 443.
+
+The run before it found the faults listed below.
+
 [Run of `48ec800`](https://github.com/Terryktee/perus-pos/actions/runs/52947684587), the state before the corrections below:
 
 | Job | Result |
@@ -28,7 +33,7 @@ Last full run: 30 December 2026, on the development computer (Windows 11, two-co
 | Backend on PostgreSQL 17 | **Passed.** Concurrency tests three times, 13 of 13 each; then 285 tests: 282 passed, 3 skipped (Paynow keys) |
 | Types, contract, screens | Failed: 11 of 14 cloud steps passed, 2 failed, 1 left out. The till screens were not reached |
 | Windows package | Failed at the update, 4 of 5 |
-| Containers | Built; database, migration, API, worker and web started, and those with a health check were healthy. The proxy did not start: port 443 was taken on GitHub's computer. Backup and restore were not reached |
+| Containers | Built; database, migration, API, worker and web started, and those with a health check were healthy. The proxy did not start: port 443 was in use. By what is not known; at the start of the next run nothing used it. Backup and restore were not reached |
 
 ## Found and corrected in the last round
 
@@ -44,8 +49,8 @@ Last full run: 30 December 2026, on the development computer (Windows 11, two-co
 
 | What | Why | When it will run |
 |---|---|---|
-| The proxy, and all containers together | No Docker on this computer; port 443 taken on GitHub's | Next [CI](../.github/workflows/ci.yml) run, on other ports |
-| Backup and restore scripts | Come after the proxy | Next CI run |
+| The proxy on ports 80 and 443, with real certificates | Needs a server and domains | First server |
+| `compose.dev.yml` | No Docker on this computer | With Docker |
 | Paynow, EcoCash, ZimSwitch, WhatsApp, Twilio | No keys | [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) |
 | ZIMRA's test environment | No device ID | [FISCALISATION.md](FISCALISATION.md) |
 | Printers, drawer, scale, scanner, several computers | None available | [HARDWARE_INTEGRATIONS.md](HARDWARE_INTEGRATIONS.md) |

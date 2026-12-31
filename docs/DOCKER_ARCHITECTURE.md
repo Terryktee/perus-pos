@@ -1,7 +1,7 @@
 # Docker and deployment
 
-**Not yet proven as a whole.** The development computer cannot run Docker. On GitHub everything was built and started except the proxy,
-because port 443 was taken there; backup and restore come after it. CI now uses `HTTP_PORT` and `HTTPS_PORT` to avoid that. Leave both
+**Proven on GitHub, not on a server.** CI builds and starts everything, asks through the proxy, restores a backup and restarts the
+database. `HTTP_PORT` and `HTTPS_PORT` choose other ports for a trial where 80 or 443 is taken. Leave both
 unset on a server: certificates need 80 and 443. `compose.dev.yml` has never been run.
 
 ## Development

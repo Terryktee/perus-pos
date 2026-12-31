@@ -1,6 +1,6 @@
 # Outstanding issues
 
-Updated 2026-12-31. Task 9 is **not complete**: criterion 10 below has not been met.
+Updated 2026-12-31. The criteria of Task 9 are met as far as they can be without the outside blockers below. Perus is **not ready for production** before those are closed.
 
 ## Task 9, criterion by criterion
 
@@ -15,7 +15,7 @@ Updated 2026-12-31. Task 9 is **not complete**: criterion 10 below has not been 
 | 7 | Support | Yes |
 | 8 | No invented data on production screens | Yes |
 | 9 | Dashboards use real data | Yes |
-| 10 | Docker builds and starts | **Not yet.** Everything builds and starts except the proxy, which found port 443 taken on GitHub's computer. Backup and restore not reached |
+| 10 | Docker builds and starts | Yes, [on GitHub](TESTING_REPORT.md#on-github-31-december-2026), with backup and restore. The proxy not yet on ports 80 and 443 |
 | 11 | Automated tests pass | Yes, see [TESTING_REPORT.md](TESTING_REPORT.md) |
 | 12 | Outside blockers documented | Yes, below |
 
@@ -23,7 +23,7 @@ Updated 2026-12-31. Task 9 is **not complete**: criterion 10 below has not been 
 
 | # | What | Why | How |
 |---|---|---|---|
-| 1 | Push the corrections to GitHub, **or** make Docker possible on this computer | Closes criterion 10 if the containers pass | **Here:** switch on *Intel Virtualization Technology* in the BIOS, run `wsl --install` as administrator, restart, install Docker Desktop. This computer has 8 GB of memory and two slow cores, so it will be tight. **GitHub:** pushing starts [the workflow](../.github/workflows/ci.yml), which does all of it |
+| 1 | Make Docker possible on this computer (optional) | To run the containers here too; GitHub already does | **Here:** switch on *Intel Virtualization Technology* in the BIOS, run `wsl --install` as administrator, restart, install Docker Desktop. This computer has 8 GB of memory and two slow cores, so it will be tight. **GitHub:** pushing starts [the workflow](../.github/workflows/ci.yml), which does all of it |
 | 2 | Paynow integration in test mode | First real provider test | [Going live](PAYMENT_INTEGRATIONS.md#going-live) |
 | 3 | ZIMRA test device ID and activation key; then approval | Required by law before fiscal receipts are issued | [FISCALISATION.md](FISCALISATION.md). Ask also about the points under *Not done, or not certain* |
 | 4 | EcoCash merchant account, ZimSwitch entity | Direct refunds; cards online | [PAYMENT_INTEGRATIONS.md](PAYMENT_INTEGRATIONS.md) |

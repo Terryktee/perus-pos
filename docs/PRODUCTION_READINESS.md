@@ -20,8 +20,8 @@ two currencies, cost and profit are covered. No amount is calculated with floati
 
 ## 3. Features failing
 
-The failures of the first runs on GitHub are corrected, but GitHub has not confirmed it yet: [TESTING_REPORT.md](TESTING_REPORT.md). **Not run** is
-not the same as passing: the proxy container, backup and restore, providers, ZIMRA, devices, and a
+No known failure; all checks pass on GitHub: [TESTING_REPORT.md](TESTING_REPORT.md). **Not run** is
+not the same as passing: a real server, providers, ZIMRA, devices, and a
 branch of separate computers.
 
 ## 4. Security
@@ -66,7 +66,7 @@ Complete for online mode against a simulator. Not approved, not compliant: [FISC
 
 ## 10. What blocks production
 
-1. The containers have not yet all run together, and no backup has been restored.
+1. Perus has not run on a real server with its own domains and certificates.
 2. ZIMRA has not approved the software, and shops that must fiscalise may not use it before that.
 3. No payment provider has been tested with real keys.
 4. No printer, drawer or scanner has been tested.
@@ -75,7 +75,7 @@ Complete for online mode against a simulator. Not approved, not compliant: [FISC
 
 ## 11. Recommended order
 
-1. Run the CI workflow until all four jobs pass.
+1. Keep all four CI jobs passing.
 2. Paynow in test mode, then ZIMRA's test environment.
 3. One printer, drawer and scanner, and three computers on one network.
 4. A server, a backup restored on another machine, monitoring.
