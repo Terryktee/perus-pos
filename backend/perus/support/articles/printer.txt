@@ -1,0 +1,17 @@
+title: The receipt printer does nothing
+kind: troubleshooting
+topic: Printers and scales
+
+On the till, open Settings, Printers, scale and labels, and print a test.
+
+Printer on the network: type its address and port, usually 9100. Print the printer's own status page (hold the feed button while switching it on) to find the address. Give it a fixed address in your router, or it will move.
+
+Printer on USB: install it in Windows first, then choose it under "Installed in Windows".
+
+Strange characters or no cut: the printer has to understand ESC/POS. Most receipt printers do.
+
+Text is cut off or too narrow: change the paper width to 58 or 80 mm.
+
+The drawer stays shut: it is connected to the printer, not to the computer. Check that cable, and that "Open the cash drawer for cash sales" is on.
+
+A sale is never lost because of a printer. Open Transactions to print the receipt again.

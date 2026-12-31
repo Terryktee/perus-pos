@@ -1,0 +1,13 @@
+title: Set up your business in an afternoon
+kind: guide
+topic: Getting started
+
+Do these in order. Each one takes a few minutes.
+
+1. Locations & shops: check that every shop is there. Each shop has its own stock.
+2. Products: add what you sell, or bring a list in. Give each product its price, tax class and barcode.
+3. Purchases: order from a supplier and receive the goods, or use Inventory, Adjust stock for what is already on the shelf. Stock starts at zero.
+4. Employees: add each person who sells, with a role and a till PIN of their own. Never share a PIN: sales and cash are recorded under it.
+5. Tills & devices: add a device for each till. You get a code that works once.
+6. On the till's computer, install Perus POS, type the code, choose your name and enter your PIN.
+7. Cash-Up on the till: count the money in the drawer and open the till. You can sell.

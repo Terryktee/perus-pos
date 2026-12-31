@@ -1,0 +1,14 @@
+title: See reports of a shop that does not use Perus POS
+kind: guide
+topic: Intelligence
+
+Intelligence also works with sales from another system.
+
+1. Export the sales of that system as Excel or CSV, with at least a date, a product, a quantity and an amount per row.
+2. In Intelligence, press Upload a file and choose the file.
+3. Say which column is what. Perus makes a proposal and shows examples. Check the date order and whether amounts use a comma or a point.
+4. Perus tells you which rows cannot be used and why, before anything is added.
+
+The same sale is not counted twice when you bring in a file again. You can take an import back.
+
+A forecast needs a few weeks of sales. It is an estimate from your own past, shown with a range, and it does not know about holidays, prices or shortages to come.

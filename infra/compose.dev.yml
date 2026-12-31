@@ -1,0 +1,66 @@
+# Everything a developer needs, with the source folders mounted so changes show at once.
+#   docker compose -f infra/compose.dev.yml up --build
+#   http://localhost:3000 Perus Cloud    http://localhost:8000/api/docs API    http://localhost:8025 all mail it sent
+# Sign in with what the `setup` service prints. The desktop POS runs outside Docker: npm run dev:pos
+# Every test on PostgreSQL, including the concurrency tests:
+#   docker compose -f infra/compose.dev.yml run --rm test
+name: perus-dev
+
+x-api: &api
+  image: perus-api-dev
+  build: { context: .., dockerfile: backend/Dockerfile, target: dev }
+  volumes: ["../backend:/app", "/app/.venv", "media:/app/media", "private:/app/private_media"]
+  environment: &env
+    DJANGO_DEBUG: 1
+    DATABASE_URL: postgresql://perus:perus@db:5432/perus
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api,testserver
+    EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+    EMAIL_HOST: mail
+    EMAIL_PORT: 1025
+    EMAIL_USE_TLS: 0
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: perus, POSTGRES_DB: perus, POSTGRES_PASSWORD: perus }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "perus", "-d", "perus"], interval: 3s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 20 }
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+
+  setup:
+    <<: *api
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_dev --if-empty && python manage.py publish_help"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+  api:
+    <<: *api
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck: { test: ["CMD", "python", "scripts/healthcheck.py", "api"], interval: 10s, timeout: 5s, start_period: 20s }
+    depends_on: { setup: { condition: service_completed_successfully } }
+  worker:
+    <<: *api
+    command: ["python", "manage.py", "run_worker"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+  web:
+    build: { context: .., dockerfile: apps/cloud/Dockerfile, target: dev }
+    environment: { PERUS_API_URL: "http://api:8000", WATCHPACK_POLLING: "true" }
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["../apps/cloud/app:/app/apps/cloud/app", "../apps/cloud/components:/app/apps/cloud/components", "../apps/cloud/lib:/app/apps/cloud/lib", "../packages/shared:/app/packages/shared"]
+    depends_on: { api: { condition: service_healthy } }
+
+  test:
+    <<: *api
+    profiles: [test]
+    command: ["python", "manage.py", "test", "--noinput", "perus"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+volumes:
+  database:
+  media:
+  private:

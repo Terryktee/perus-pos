@@ -2,3 +2,19 @@ node_modules
 .next
 *.tsbuildinfo
 next-env.d.ts
+
+# Backend
+.tools/
+backend/.venv/
+backend/media/
+backend/*.sqlite3*
+backend/.env
+__pycache__/
+.ruff_cache/
+
+# Made by builds
+out/
+dist/
+infra/.env
+infra/backups/
+backend/private_media/
