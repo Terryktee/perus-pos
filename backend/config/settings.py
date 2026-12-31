@@ -92,6 +92,10 @@ def database_from_url(url):
 
 if os.environ.get("DATABASE_URL"):
     DATABASES = {"default": database_from_url(os.environ["DATABASE_URL"])}
+elif "spectacular" in sys.argv[1:2]:
+    # Schema generation reads integer field ranges from the DB backend without connecting; match
+    # PostgreSQL so `manage.py spectacular` produces identical output locally and in CI.
+    DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "NAME": "perus"}}
 elif DEV:
     # SQLite is a development and test convenience only. IMMEDIATE transactions take the write
     # lock up front, so read-modify-write services are serialised just as row locks do on Postgres.

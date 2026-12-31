@@ -89,7 +89,7 @@ export class Sync {
     const was = this.online
     try {
       const sent = await this.push()
-      const changes = await this.pull()
+      const changes = await this.pull(sent > 0)
       await this.heartbeat()
       if (!was) this.till.log('info', 'Connected to Perus Cloud.')
       if (sent) this.till.log('success', `Uploaded ${sent} record${sent === 1 ? '' : 's'}.`, sent)
@@ -172,11 +172,12 @@ export class Sync {
     return this.run(true)
   }
 
-  private async pull() {
+  private async pull(afterPush = false) {
     const { db } = this.till
     const started = Date.now()
-    // Uploads come in bursts; one download shortly after is enough, unless someone asked for it.
-    if (!this.fresh && started - this.lastPull < 1000) return false
+    const unsettled = !!db.get('SELECT 1 FROM movement WHERE settled=0 AND accepted_at IS NOT NULL LIMIT 1')
+    // Skip redundant back-to-back downloads unless forced or settling accepted work.
+    if (!this.fresh && !afterPush && !unsettled && started - this.lastPull < 1000) return false
     this.fresh = false
     const cursor = db.kv<string>('cursor')
     const data = await this.cloud.call('GET', `sync/pull${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, undefined, undefined, 60_000)

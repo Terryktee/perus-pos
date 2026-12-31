@@ -1,7 +1,7 @@
 /** Task 3's scenarios, with real processes and the real backend */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { after, before, test } from 'node:test'
+import { after, afterEach, before, test } from 'node:test'
 import { cloud, startCloud, stopAll, TestTill, until } from './harness.ts'
 import type { Seed } from './harness.ts'
 
@@ -18,6 +18,12 @@ before(async () => {
   a = await new TestTill('a').ready(shop.tills[0]!.code, shop.staff.cashier)
 }, { timeout: 180_000 })
 after(stopAll)
+afterEach(() => {
+  if (a?.line) {
+    a.line.cut = false
+    a.line.loseAnswers = 0
+  }
+})
 
 test('1. a sale online reaches the cloud, priced the same', async () => {
   const sale = await a.do('sell', { lines: [line(shop, 'mazoe', 2), line(shop, 'sugar', 0.355)], payments: cash(10), expectedTotal: 9.39 })
