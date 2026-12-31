@@ -96,6 +96,12 @@ jobs:
           curl -fsSk --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
           curl -fsSk --resolve app.localhost:443:127.0.0.1 https://app.localhost/ | grep -q "Perus Cloud"
           test "$(curl -sk -o /dev/null -w '%{http_code}' --resolve app.localhost:443:127.0.0.1 https://app.localhost/api/v1/auth/me)" = 401
+      # Signing in uses the rate limits, and so Redis. A wrong password must be refused, not crash.
+      - name: Refuses a wrong password
+        run: |
+          code=$(curl -sk -o /tmp/answer -w '%{http_code}' --resolve api.localhost:443:127.0.0.1 -H 'Content-Type: application/json' -d '{"email":"nobody@example.com","password":"wrong"}' https://api.localhost/api/v1/auth/login)
+          cat /tmp/answer
+          test "$code" = 401
       - name: A backup can be restored
         run: |
           docker compose -f infra/compose.yml exec -T backup sh /scripts/backup.sh now

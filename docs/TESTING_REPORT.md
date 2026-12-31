@@ -42,6 +42,7 @@ The run before it found the faults listed below.
 | Nobody could become Perus staff on a production server, so no plan could be published | Writing the deployment steps. Now `platform_staff` |
 | A crash answered with a web page instead of the documented form, and its number was not in the log | Checking this audit's own claims |
 | Charts were too wide for a phone for up to 130 ms. The first correction was not enough; now the drawing cannot be wider than its place | `pages.test.ts` on GitHub |
+| With Redis, as in Docker, signing in crashed: the `redis` package was missing. CI only opened pages that do not use it; now it also tries to sign in | First use of `compose.dev.yml` |
 | An update of the till failed while its window was open, or while Windows held the old files for a moment | `package.test.ts` on GitHub |
 | The test of a new API key failed when a hyphen came early in the random key. Only the test was wrong | `work.test.ts` on GitHub |
 
