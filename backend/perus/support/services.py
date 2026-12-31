@@ -81,7 +81,7 @@ def customer_close(access, ticket):
 
 @transaction.atomic
 def staff_reply(staff, ticket, body, *, internal=False, files=()):
-    ticket = Ticket.objects.select_for_update().select_related("opened_by__user").get(pk=ticket.pk)
+    ticket = Ticket.objects.select_for_update(of=("self",)).select_related("opened_by__user").get(pk=ticket.pk)
     message = _message(ticket, body, files, staff=staff, is_internal=internal)
     if not internal:
         ticket.first_response_at = ticket.first_response_at or timezone.now()
@@ -95,7 +95,7 @@ def staff_reply(staff, ticket, body, *, internal=False, files=()):
 
 @transaction.atomic
 def staff_update(staff, ticket, **data):
-    ticket = Ticket.objects.select_for_update().select_related("opened_by__user").get(pk=ticket.pk)
+    ticket = Ticket.objects.select_for_update(of=("self",)).select_related("opened_by__user").get(pk=ticket.pk)
     if data.get("assignee") and not data["assignee"].is_platform_staff:
         raise invalid("not_staff", "Tickets can only be assigned to Perus staff.")
     if data.get("status") == "resolved" and not (data.get("resolution") or ticket.resolution):

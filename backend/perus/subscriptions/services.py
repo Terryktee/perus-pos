@@ -121,7 +121,12 @@ def renewal_invoice(sub):
 
 
 def _locked(business):
-    sub = Subscription.objects.select_for_update().select_related("plan", "next_plan").filter(business=business).first()
+    sub = (
+        Subscription.objects.select_for_update(of=("self",))
+        .select_related("plan", "next_plan")
+        .filter(business=business)
+        .first()
+    )
     if not sub:
         raise DomainError("no_subscription", "This business has no subscription.", status_code=404)
     return sub
