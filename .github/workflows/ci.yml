@@ -83,6 +83,8 @@ jobs:
     name: Production containers, backup and restore
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The ports of a server, on one address: a program of GitHub itself listens on 127.0.0.2:443, which rules out all addresses.
+    env: { HTTP_PORT: "127.0.0.1:80", HTTPS_PORT: "127.0.0.1:443" }
     steps:
       - uses: actions/checkout@v4
       - run: sh infra/scripts/new-env.sh app.localhost api.localhost
@@ -104,7 +106,6 @@ jobs:
           docker compose -f infra/compose.yml restart db
           sleep 15
           curl -fsSk --retry 10 --retry-all-errors --retry-delay 3 --resolve api.localhost:443:127.0.0.1 https://api.localhost/health
-      # Port 443 was in use here once, and it is not known by what.
       - name: Who holds the web ports
         if: failure()
         run: |

@@ -15,7 +15,7 @@ Updated 2026-12-31. The criteria of Task 9 are met as far as they can be without
 | 7 | Support | Yes |
 | 8 | No invented data on production screens | Yes |
 | 9 | Dashboards use real data | Yes |
-| 10 | Docker builds and starts | Yes, [on GitHub](TESTING_REPORT.md#on-github-31-december-2026), with backup and restore. The proxy not yet on ports 80 and 443 |
+| 10 | Docker builds and starts | Yes, [on GitHub](TESTING_REPORT.md#on-github-31-december-2026), with backup and restore. Not yet on a server with real certificates |
 | 11 | Automated tests pass | Yes, see [TESTING_REPORT.md](TESTING_REPORT.md) |
 | 12 | Outside blockers documented | Yes, below |
 
