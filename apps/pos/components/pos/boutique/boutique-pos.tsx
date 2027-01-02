@@ -530,7 +530,7 @@ export function BoutiquePos({ resumeHeldId }: { resumeHeldId?: string }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-ink-900">{l.name}</p>
+                        <p className="truncate text-sm font-medium text-ink-900">{l.name}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           {l.variantLabel && (
                             <span className="inline-flex items-center gap-1 rounded border border-line bg-ink-50 px-1.5 py-0.5 text-[11px] font-medium text-ink-700">
@@ -552,7 +552,7 @@ export function BoutiquePos({ resumeHeldId }: { resumeHeldId?: string }) {
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <p className="text-[13px] font-semibold text-ink-900 tabular">{money(net)}</p>
+                        <p className="text-sm font-bold text-ink-900 tabular">{money(net)}</p>
                         {disc > 0 && <p className="text-[11px] text-ink-400 line-through tabular">{money(gross)}</p>}
                       </div>
                     </div>
@@ -658,7 +658,7 @@ export function BoutiquePos({ resumeHeldId }: { resumeHeldId?: string }) {
           <div className="flex items-baseline justify-between border-t border-line pt-2">
             <span className="text-sm font-semibold text-ink-900">Total</span>
             <div className="text-right">
-              <p className="text-lg font-bold tracking-tight text-ink-900 tabular">{money(totals.total)}</p>
+              <p className="text-3xl font-bold tracking-tight text-ink-900 tabular">{money(totals.total)}</p>
               <p className="text-[11px] font-medium text-ink-500 tabular">
                 {zig(round2(totals.total * biz.business.zigRate))}
               </p>

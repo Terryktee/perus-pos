@@ -7,9 +7,11 @@ import random
 import uuid
 from datetime import timedelta
 from decimal import Decimal as D
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -18,7 +20,14 @@ from perus.accounts.models import Membership, User
 from perus.accounts.permissions import ROLE_PERMISSIONS
 from perus.businesses.models import Shop
 from perus.businesses.services import onboard
-from perus.catalog.models import Category, GlobalProduct, GlobalVariant, ModifierGroup, ModifierOption
+from perus.catalog.models import (
+    Category,
+    GlobalProduct,
+    GlobalVariant,
+    ModifierGroup,
+    ModifierOption,
+    Product,
+)
 from perus.catalog.services import create_product, generate_matrix, set_components
 from perus.core.access import Access
 from perus.customers.models import Customer
@@ -66,6 +75,16 @@ BOUTIQUE = [
     ("Leather Ankle Boots", "Shoes", "85", "38", ["37", "38", "39", "40"], ["Black", "Tan"]),
 ]
 
+# The clothes have none: the till draws those in the colour that is chosen.
+PICTURES = {
+    "Tomatoes (loose)": "tomato", "Lobels White Bread 700g": "bread", "Dairibord Fresh Milk 2L": "milk",
+    "Irvine's Large Eggs 30s": "egg", "Beef Mince (Butchery)": "steak", "Gold Star Roller Meal 10kg": "maize",
+    "Zimgold Cooking Oil 2L": "sunflower", "Mazoe Orange Crush 2L": "orange", "Coca-Cola 2L": "drink",
+    "Geisha Bath Soap 175g": "soap", "Beef (assorted cuts)": "steak", "Whole Chicken": "hen", "Roller Meal": "maize",
+    "Burger Buns": "bread", "Coca-Cola 330ml": "drink", "Sadza & Beef Stew": "stew", "T-Bone Steak 350g": "steak",
+    "Peri-Peri Half Chicken": "chicken", "Classic Beef Burger": "burger",
+}  # fmt: skip
+
 
 class Command(BaseCommand):
     help = "Create development data: a retailer, a restaurant and a boutique."
@@ -79,6 +98,7 @@ class Command(BaseCommand):
             raise CommandError("seed_dev only runs with DJANGO_DEBUG=1: it creates accounts with a known password.")
         if User.objects.filter(email=OWNER).exists():
             if options["if_empty"]:
+                self.pictures()
                 return
             raise CommandError(f"{OWNER} already exists. Delete the development database to seed again.")
         self.rng = random.Random(7)
@@ -93,8 +113,16 @@ class Command(BaseCommand):
         self.business("Kopje Fresh Market", "retail", "Harare CBD", ["Main Shop", "Butchery"], self.retail)
         self.business("Msasa Grill & Cafe", "restaurant", "Avondale", ["Restaurant", "Cafe"], self.restaurant)
         self.business("Ndoro Threads", "boutique", "Sam Levy", ["Boutique", "Menswear"], self.boutique)
+        self.pictures()
         self.stdout.write(f"\nSign in: {OWNER} / {PASSWORD}")
         self.stdout.write("PINs: " + ", ".join(f"{role} {pin}" for _, role, pin in STAFF))
+
+    def pictures(self):
+        """For the products that have none yet, so data made by an older version gets them too."""
+        mine = Membership.objects.filter(user__email=OWNER).values("business")
+        for product in Product.objects.filter(business__in=mine, name__in=PICTURES, image=""):
+            file = Path(__file__).parent / "sample_pictures" / f"{PICTURES[product.name]}.webp"
+            product.image.save(file.name, ContentFile(file.read_bytes()))
 
     def business(self, name, industry, location, shops, products):
         restaurant = industry == "restaurant"

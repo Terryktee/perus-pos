@@ -126,7 +126,7 @@ function Workspace({ children }: { children: ReactNode }) {
                     href={href}
                     onClick={() => setMenu(false)}
                     aria-current={here?.href === href ? 'page' : undefined}
-                    className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors', here?.href === href ? 'bg-brand-500/15 text-white' : 'text-ink-300 hover:bg-ink-800 hover:text-white')}
+                    className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors', here?.href === href ? 'bg-brand-500/15 text-white' : 'text-ink-300 hover:bg-ink-800 hover:text-white')}
                   >
                     <Icon className={cn('h-4 w-4 shrink-0', here?.href === href ? 'text-brand-400' : 'text-ink-400')} aria-hidden="true" />
                     <span className="flex-1 truncate">{label}</span>

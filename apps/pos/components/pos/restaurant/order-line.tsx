@@ -618,8 +618,8 @@ export function RestaurantOrderLine() {
                         className="h-1.5 w-full shrink-0"
                         style={{ backgroundColor: cat?.color ?? '#00a99d' }}
                       />
-                      <div className="flex h-20 items-center justify-center bg-ink-50/50">
-                        <ProductThumb product={p} categoryColor={cat?.color} size="lg" className="h-16 w-16 border-0 bg-transparent" />
+                      <div className="flex h-24 items-center justify-center bg-ink-50/50">
+                        <ProductThumb product={p} categoryColor={cat?.color} size="md" className="h-20 w-20 border-0 bg-transparent" />
                       </div>
                       <button
                         type="button"
@@ -628,7 +628,7 @@ export function RestaurantOrderLine() {
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-[13px] font-semibold leading-snug text-ink-900 group-hover:text-brand-700">
+                            <h3 className="text-sm font-medium leading-snug text-ink-900 group-hover:text-brand-700">
                               {p.name}
                             </h3>
                             <span className="shrink-0 text-sm font-bold text-ink-900 tabular">{money(p.price)}</span>
@@ -705,7 +705,7 @@ export function RestaurantOrderLine() {
                     </Button>
                     <Link
                       href="/pos/tables"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-800 hover:bg-ink-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink-800 hover:bg-ink-50"
                     >
                       <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                       Floor Plan
@@ -840,7 +840,7 @@ export function RestaurantOrderLine() {
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="text-[13px] font-semibold text-ink-900">{it.name}</span>
+                                      <span className="text-sm font-medium text-ink-900">{it.name}</span>
                                       {it.course && (
                                         <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-medium text-ink-600">
                                           {COURSE_LABELS[it.course]}
@@ -1041,7 +1041,7 @@ export function RestaurantOrderLine() {
                   <div className="flex items-baseline justify-between border-t border-line pt-2">
                     <span className="text-sm font-semibold text-ink-900">Total</span>
                     <div className="text-right">
-                      <p className="text-lg font-bold leading-none text-ink-900 tabular">{money(activeTotals.total)}</p>
+                      <p className="text-3xl font-bold leading-none text-ink-900 tabular">{money(activeTotals.total)}</p>
                       <p className="mt-0.5 text-[11px] text-ink-500 tabular">
                         {zig(activeTotals.total * biz.business.zigRate)}
                       </p>

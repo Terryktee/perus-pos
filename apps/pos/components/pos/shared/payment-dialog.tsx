@@ -20,7 +20,7 @@ const ICON: Record<PaymentMethod, typeof Banknote> = {
 const WALLETS: PaymentMethod[] = ['ecocash', 'innbucks']
 const FINAL = new Set(['succeeded', 'failed', 'cancelled', 'review', 'refunded'])
 
-export function PaymentDialog({ open, onClose, total, title = 'Complete payment', customerId, onComplete }: {
+export function PaymentDialog({ open, onClose, total, title = 'Take payment', customerId, onComplete }: {
   open: boolean
   onClose: () => void
   /** Due in USD */
@@ -38,7 +38,9 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
   const { zigRate, enabledPayments, settings } = biz.business
   const methods = enabledPayments.filter((m) => (m !== 'loyalty' || !!customer?.loyaltyPoints) && (m !== 'account' || !!customer?.creditEnabled))
 
-  const [selected, setSelected] = useState<PaymentMethod>('cash_usd')
+  const [split, setSplit] = useState(false)
+  // Nothing is chosen for the cashier: a sale recorded as cash by mistake shows only when the drawer is counted.
+  const [selected, setSelected] = useState<PaymentMethod>()
   const [legs, setLegs] = useState<Payment[]>([])
   const [amount, setAmount] = useState('')
   const [reference, setReference] = useState('')
@@ -48,21 +50,26 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
 
   const paid = round2(legs.reduce((s, p) => s + p.amount, 0))
   const remaining = round2(Math.max(0, total - paid))
+  const cash = !!selected && isCash(selected)
   const inZig = selected === 'cash_zig'
   const suggest = (m: PaymentMethod, usd: number) => String(m === 'cash_zig' ? Math.ceil(usd * zigRate * 100 - 1e-6) / 100 : usd)
-  const choose = (m: PaymentMethod, due = remaining) => {
+  const choose = (m?: PaymentMethod, due = remaining) => {
     setSelected(m)
     setReference('')
-    setAmount(suggest(m, due))
+    setAmount(m ? suggest(m, due) : '')
+  }
+  const setMode = (toSplit: boolean) => {
+    setSplit(toSplit)
+    setLegs([])
+    choose(undefined)
   }
 
   const wasOpen = useRef(false)
   useEffect(() => {
     if (open && !wasOpen.current) {
-      setLegs([])
       setIntent(undefined)
       setPhone(customer?.phone ?? '')
-      choose(methods[0] ?? 'cash_usd', total)
+      setMode(false)
     }
     wasOpen.current = open
   })
@@ -70,27 +77,27 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
   const typed = Math.max(0, Number(amount) || 0)
   const usd = inZig ? round2(typed / zigRate) : round2(typed)
   // A payment request proves that the money arrived. Without one, the cashier has to type a reference.
-  const canRequest = !isCash(selected) && conn.online && cloudSession && providers.some((p) => p.method === selected)
-  const mustRequest = WALLETS.includes(selected) && conn.online && !settings.unverifiedWallets
-  const needsReference = !isCash(selected) && selected !== 'account' && selected !== 'loyalty'
-  const valid = usd > 0 && (isCash(selected) || usd <= remaining + 0.001) && (!needsReference || (!mustRequest && !!reference.trim()))
+  const canRequest = !!selected && !cash && conn.online && cloudSession && providers.some((p) => p.method === selected)
+  const mustRequest = !!selected && WALLETS.includes(selected) && conn.online && !settings.unverifiedWallets
+  const needsReference = !!selected && !cash && selected !== 'account' && selected !== 'loyalty'
+  const valid = !!selected && usd > 0 && (cash || usd <= remaining + 0.001) && (!needsReference || (!mustRequest && !!reference.trim()))
   const leg = (): Payment => ({
-    method: selected, amount: usd, tendered: isCash(selected) ? round2(typed) : undefined, currency: inZig ? 'ZiG' : 'USD', reference: reference.trim() || undefined,
+    method: selected!, amount: usd, tendered: cash ? round2(typed) : undefined, currency: inZig ? 'ZiG' : 'USD', reference: reference.trim() || undefined,
   })
-  const all = remaining > 0 && valid ? [...legs, leg()] : legs
+  // In a split, only what was added counts. Otherwise the one payment on the screen is the payment.
+  const all = !split && remaining > 0 && valid ? [...legs, leg()] : legs
   const covered = round2(all.reduce((s, p) => s + p.amount, 0))
   const enough = total <= 0 || covered >= total
   const change = round2(Math.max(0, covered - total))
 
   const add = (p: Payment) => {
-    const next = [...legs, p]
-    setLegs(next)
-    choose(selected, round2(Math.max(0, total - next.reduce((s, x) => s + x.amount, 0))))
+    setLegs((cur) => [...cur, p])
+    choose(undefined)
   }
   const request = () =>
     attempt(async () => {
       const due = Math.min(usd, remaining)
-      setIntent({ ...(await till.requestPayment(selected, due, phone.trim() || undefined)), amount: due, method: selected })
+      setIntent({ ...(await till.requestPayment(selected!, due, phone.trim() || undefined)), amount: due, method: selected! })
     }, 'The payment request was not sent')
 
   // Ask how the request is doing until the provider has an answer.
@@ -127,22 +134,28 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
     onClose()
   }
 
+  const next = enough
+    ? change > 0 ? `Give ${money(change)} change` : total <= 0 ? 'Nothing to pay' : legs.length ? 'Paid in full' : cash ? 'No change to give' : 'Ready to complete'
+    : !selected ? (split && legs.length ? `${money(remaining)} still to pay. Choose how.` : 'Choose how the customer pays')
+      : split ? 'Enter the amount, then add the payment'
+        : cash ? `${money(round2(remaining - usd))} short`
+          : canRequest ? 'Send the request to the customer' : needsReference && !mustRequest ? 'Type the reference to finish' : 'Not paid yet'
+
   return (
     <Modal
       open={open}
       onClose={close}
       dismissible={!confirmed && !busy}
       title={title}
-      description={`1 USD = ${zig(zigRate)}. One or several payments.`}
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={close} disabled={busy}>
+          <Button variant="outline" size="lg" onClick={close} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="primary" size="lg" disabled={!enough || busy || !!intentId} onClick={finish}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-            Complete sale · {money(total)}
+          <Button variant="primary" size="lg" className="flex-1 text-base sm:flex-none sm:px-6" disabled={!enough || busy || !!intentId} onClick={finish}>
+            {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Check className="h-5 w-5" aria-hidden="true" />}
+            Complete sale
           </Button>
         </>
       }
@@ -155,25 +168,62 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-3 rounded-lg border border-line bg-ink-900 p-4 text-white">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg bg-ink-900 px-4 py-3.5 text-white">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-ink-300">Amount due</p>
-            <p className="mt-0.5 text-xl font-bold tabular">{money(total)}</p>
-            <p className="text-[11px] text-ink-400 tabular">{zig(total * zigRate)}</p>
+            <p className="text-sm text-ink-200">{legs.length > 0 && remaining > 0 ? `Still to pay, of ${money(total)}` : 'Total to pay'}</p>
+            <p className="text-4xl font-bold tracking-tight tabular">{money(legs.length > 0 && remaining > 0 ? remaining : total)}</p>
+            <p className="text-xs text-ink-300 tabular">
+              {zig((legs.length > 0 && remaining > 0 ? remaining : total) * zigRate)} · 1 USD = {zig(zigRate)}
+            </p>
           </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-ink-300">Remaining</p>
-            <p className={cn('mt-0.5 text-xl font-bold tabular', remaining > 0 ? 'text-warning-500' : 'text-brand-400')}>{money(remaining)}</p>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-ink-300">Change (USD)</p>
-            <p className="mt-0.5 text-xl font-bold text-brand-400 tabular">{money(change)}</p>
-          </div>
+          <p role="status" className={cn('text-base font-semibold tabular', enough ? 'text-brand-300' : 'text-warning-500')}>
+            {next}
+          </p>
         </div>
 
-        <div>
-          <p className="mb-2 text-xs font-medium text-ink-700">Payment method</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {total > 0 && (
+          <div role="group" aria-label="One payment or several" className="grid grid-cols-2 gap-1 rounded-lg bg-ink-100 p-1">
+            {([[false, 'One payment'], [true, 'Split payment']] as const).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={split === value}
+                disabled={confirmed || busy}
+                onClick={() => split !== value && setMode(value)}
+                className={cn('h-10 rounded-md text-sm font-semibold transition-colors disabled:opacity-50', split === value ? 'bg-surface text-ink-900 shadow-xs' : 'text-ink-600 hover:text-ink-900')}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {legs.length > 0 && (
+          <ul aria-label="Payments so far" className="divide-y divide-line rounded-lg border border-line">
+            {legs.map((l, i) => (
+              <li key={i} className="flex min-h-11 items-center justify-between gap-2 px-3 py-1.5 text-sm">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Check className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                  <span className="font-medium text-ink-900">{PAYMENT_LABELS[l.method]}</span>
+                  {l.intent && <Badge tone="success">Confirmed</Badge>}
+                  {l.reference && <span className="font-mono text-xs text-ink-500">{l.reference}</span>}
+                  {l.currency === 'ZiG' && l.tendered && <span className="text-xs text-ink-500 tabular">({zig(l.tendered)})</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-ink-900 tabular">{money(l.amount)}</span>
+                  {!l.intent && (
+                    <button type="button" aria-label="Remove this payment" onClick={() => (setLegs((cur) => cur.filter((_, k) => k !== i)), choose(undefined))} className="rounded p-2 text-ink-400 hover:bg-danger-50 hover:text-danger-600">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {remaining > 0 && (
+          <div role="group" aria-label="Payment method" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {methods.map((m) => {
               const Icon = ICON[m]
               const active = selected === m
@@ -182,107 +232,86 @@ export function PaymentDialog({ open, onClose, total, title = 'Complete payment'
                   key={m}
                   type="button"
                   aria-pressed={active}
-                  disabled={!!intentId}
+                  disabled={!!intent || busy}
                   onClick={() => choose(m)}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-medium transition-colors disabled:opacity-50',
-                    active ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : 'border-line bg-surface text-ink-700 hover:bg-ink-50',
+                    'flex min-h-14 items-center gap-2.5 rounded-lg border-2 px-3 text-left text-sm font-semibold transition-colors disabled:opacity-50',
+                    active ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-line bg-surface text-ink-800 hover:border-brand-300 hover:bg-ink-50',
                   )}
                 >
-                  <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-brand-600' : 'text-ink-400')} aria-hidden="true" />
-                  <span>{PAYMENT_LABELS[m]}</span>
+                  <Icon className={cn('h-5 w-5 shrink-0', active ? 'text-brand-600' : 'text-ink-400')} aria-hidden="true" />
+                  <span className="flex-1">{PAYMENT_LABELS[m]}</span>
+                  {active && <Check className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />}
                 </button>
               )
             })}
           </div>
-        </div>
+        )}
 
         {intent ? (
           <Request intent={intent} onDrop={() => setIntent(undefined)} />
         ) : (
-          remaining > 0 && (
+          selected && remaining > 0 && (
             <div className="space-y-3 rounded-lg border border-line bg-ink-50/50 p-3.5">
-              <div className="grid gap-3 sm:grid-cols-12">
-                <Field
-                  label={inZig ? 'Cash received (ZiG)' : isCash(selected) ? 'Cash received (USD)' : 'Amount (USD)'}
-                  htmlFor="pay-amount"
-                  className="sm:col-span-6"
-                  hint={inZig ? `Equals ${money(usd)}` : undefined}
-                >
-                  <Input id="pay-amount" type="number" step="0.01" min="0" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} className="h-10 text-base font-semibold tabular" />
-                </Field>
-                {isCash(selected) ? (
-                  <div className="flex flex-col justify-end sm:col-span-6">
-                    <p className="mb-1 text-xs font-medium text-ink-600">Quick tender</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(inZig ? [remaining] : quickTenders(remaining)).map((v) => (
-                        <Button key={v} size="sm" variant="outline" onClick={() => setAmount(suggest(selected, v))} className="tabular">
-                          {inZig ? zig(Number(suggest(selected, v))) : money(v)}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                ) : canRequest && WALLETS.includes(selected) ? (
-                  <Field label="Customer’s phone" htmlFor="pay-phone" className="sm:col-span-6">
-                    <Input id="pay-phone" type="tel" placeholder="077 123 4567" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ''))} className="h-10" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(cash || split) && (
+                  <Field
+                    label={inZig ? 'Cash received (ZiG)' : cash ? 'Cash received (USD)' : 'Amount (USD)'}
+                    htmlFor="pay-amount"
+                    hint={inZig ? `Equals ${money(usd)}` : undefined}
+                  >
+                    <Input key={selected} id="pay-amount" type="number" step="0.01" min="0" autoFocus onFocus={(e) => e.target.select()} value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 text-xl font-bold tabular" />
+                  </Field>
+                )}
+                {canRequest && WALLETS.includes(selected) ? (
+                  <Field label="Customer’s phone" htmlFor="pay-phone">
+                    <Input id="pay-phone" type="tel" placeholder="077 123 4567" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ''))} className="h-12 text-base" />
                   </Field>
                 ) : (
                   needsReference && !mustRequest && (
-                    <Field label="Reference from the slip or message" htmlFor="pay-ref" className="sm:col-span-6" required>
-                      <Input id="pay-ref" value={reference} onChange={(e) => setReference(e.target.value)} className="h-10" />
+                    <Field label="Reference from the slip or message" htmlFor="pay-ref" required>
+                      <Input key={selected} id="pay-ref" autoFocus={!split} value={reference} onChange={(e) => setReference(e.target.value)} className="h-12 text-base" />
                     </Field>
                   )
                 )}
               </div>
               {mustRequest && !canRequest && (
-                <p className="text-xs text-warning-700">
+                <p className="text-sm text-warning-700">
                   {providers.some((p) => p.method === selected)
                     ? 'Lock the till and sign in again while connected to send payment requests.'
                     : `${PAYMENT_LABELS[selected]} needs a merchant account in Perus Cloud under Payments, so each payment can be confirmed.`}
                 </p>
               )}
-              {selected === 'loyalty' && <p className="text-xs text-ink-500">{customer?.loyaltyPoints} points available.</p>}
-              {selected === 'account' && <p className="text-xs text-ink-500">{customer?.name} already owes {money(customer?.balance ?? 0)}.</p>}
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                {canRequest && (
-                  <Button size="sm" variant="primary" disabled={usd <= 0 || (WALLETS.includes(selected) && phone.replace(/\D/g, '').length < 9)} onClick={request}>
-                    <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                    Request {money(Math.min(usd, remaining))}
-                  </Button>
+              {selected === 'loyalty' && <p className="text-sm text-ink-500">{customer?.loyaltyPoints} points available.</p>}
+              {selected === 'account' && <p className="text-sm text-ink-500">{customer?.name} already owes {money(customer?.balance ?? 0)}.</p>}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {(cash || split) && (
+                  <div role="group" aria-label="Quick amounts" className="flex flex-wrap gap-2">
+                    {(split ? [round2(remaining / 2), remaining] : inZig ? [remaining] : quickTenders(remaining)).map((v, i) => (
+                      <Button key={i} size="lg" variant="outline" onClick={() => setAmount(suggest(selected, v))} className="tabular">
+                        {split ? `${i ? 'All' : 'Half'} · ` : v === remaining ? 'Exact · ' : ''}
+                        {inZig ? zig(Number(suggest(selected, v))) : money(v)}
+                      </Button>
+                    ))}
+                  </div>
                 )}
-                <Button size="sm" variant="secondary" disabled={!valid} onClick={() => add(leg())}>
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add as part payment
-                </Button>
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {canRequest && (
+                    <Button size="lg" variant={mustRequest || !split ? 'primary' : 'outline'} disabled={usd <= 0 || (WALLETS.includes(selected) && phone.replace(/\D/g, '').length < 9)} onClick={request}>
+                      <Smartphone className="h-4 w-4" aria-hidden="true" />
+                      Request {money(Math.min(usd, remaining))}
+                    </Button>
+                  )}
+                  {split && !mustRequest && (
+                    <Button size="lg" variant="dark" disabled={!valid} onClick={() => add(leg())}>
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Add payment
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           )
-        )}
-
-        {legs.length > 0 && (
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-ink-700">Payments so far</p>
-            <ul className="divide-y divide-line rounded-lg border border-line">
-              {legs.map((l, i) => (
-                <li key={i} className="flex items-center justify-between px-3 py-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <Badge tone="brand">{PAYMENT_LABELS[l.method]}</Badge>
-                    {l.intent && <Badge tone="success">Confirmed</Badge>}
-                    {l.reference && <span className="font-mono text-ink-500">{l.reference}</span>}
-                    {l.currency === 'ZiG' && l.tendered && <span className="text-ink-500 tabular">({zig(l.tendered)})</span>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-ink-900 tabular">{money(l.amount)}</span>
-                    {!l.intent && (
-                      <button type="button" aria-label="Remove this payment" onClick={() => setLegs((cur) => cur.filter((_, k) => k !== i))} className="rounded p-1 text-ink-400 hover:bg-danger-50 hover:text-danger-600">
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
         )}
       </div>
     </Modal>
